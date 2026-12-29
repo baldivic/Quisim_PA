@@ -1,0 +1,627 @@
+// Ist-Modell (Nicht_DLT_Modell.qui)
+
+// ===== Prozessbausteine =====
+Arrive { id: arrive0; label:"Käufer Ankunft" }
+Provide { id: provide0; label:"Pfandvertrag bereithalten Verkäuferbank" }
+Queue { id: qt1; label:"Durchlauf Zeitstempel t1" }
+Queue { id: qtkv; label:"Durchlauf Zeitstempel tKV" }
+Queue { id: qrw; label:"Warteschlange erneute Prüfung" }
+Queue { id: qt2; label:"Durchlauf Zeitstempel t2" }
+Queue { id: qnt; label:"Warteschlange Notariatstermin (Notar)" }
+Queue { id: qt0; label:"Durchlauf Zeitstempel t0" }
+Queue { id: queue0; label:"Warten auf Gespräch" }
+Queue { id: queue1; label:"Backlog Schuldbrief geschäft" }
+Queue { id: queue2; label:"Backlog Bonitätsprüfung" }
+Queue { id: queue3; label:"Backlog Kaufvertrag" }
+Queue { id: queue4; label:"Backlog Nachverfahren" }
+Queue { id: qt3; label:"Durchlauf Zeitstempel t3" }
+Queue { id: queue5; label:"Backlog Grundbuchanmeldung" }
+Queue { id: queue6; label:"Backlog Erfassung" }
+Queue { id: queue7; label:"Ausstehende Prüfungen" }
+Queue { id: queue8; label:"Warteschlange für Einträge" }
+Queue { id: qt4; label:"Durchlauf Zeitstempel t4" }
+Queue { id: queue9; label:"Warteschlange für Überweisung" }
+Queue { id: queue10; label:"Warteschlange für Kreditauszahlung" }
+Queue { id: queue11; label:"Warteschlange für Schlüsselübergabe" }
+Queue { id: queue12; label:"Warteschlange für Revision" }
+Perform { id: perform0; label:"Bonitätsprüfung"; capacity:Infinity }
+Perform { id: perform2; label:"Schuldbriefgeschäft (Bank Backoffice)"; capacity:Infinity }
+Perform { id: perform1; label:"Erstellung Kaufvertrag" }
+Perform { id: perform3; label:"Notariatstermin" }
+Perform { id: perform4; label:"Notariat Nachverfahren" }
+Perform { id: perform5; label:"Grundbuchanmeldung" }
+Perform { id: perform6; label:"Erfassung in Tagebuch" }
+Perform { id: perform7; label:"Prüfen durch Grundbuchverwalter" }
+Perform { id: perform8; label:"Schuldbriefübergabe und Eintrag in das Hauptbuch" }
+Perform { id: pwkv; label:"Wartezeit Kaufvertrag (ohne Personal)"; capacity:Infinity }
+Perform { id: perform9; label:"Erstberatung Bank (Filiale, alle Banken im Kreis)"; capacity:Infinity }
+Perform { id: perform10; label:"Verhandlung zwischen Ver/Käufer"; capacity:Infinity }
+Perform { id: perform11; label:"Überweisung der Eigenmittel an Käuferbank (Bank Backoffice)"; capacity:Infinity }
+Perform { id: perform12; label:"Revision" }
+Perform { id: pwrev; label:"Wartezeit Revision (ohne Personal)"; capacity:Infinity }
+Perform { id: perform13; label:"Kreditauszahlung an die Verkäuferbank (Bank Backoffice)"; capacity:Infinity }
+Perform { id: perform14; label:"Schlüsselübergabe"; capacity:Infinity }
+Perform { id: perform15; label:"Wartezeit auf Notariatstermin"; capacity:Infinity }
+Perform { id: pwnv; label:"Wartezeit Nachverfahren (ohne Personal)"; capacity:Infinity }
+Perform { id: pwga; label:"Wartezeit Grundbuchanmeldung (ohne Personal)"; capacity:Infinity }
+Perform { id: pwtb; label:"Wartezeit Tagebuch (ohne Personal)"; capacity:Infinity }
+Decide { id: decide0; label:"Entscheidung Bontätsprüfung" }
+Decide { id: decide1; label:"Prüfungsentscheid" }
+Decide { id: decide2; }
+Lineup { id: lineup0; }
+Lineup { id: lineup1; label:"Synchronisationshilfe" }
+Depot { id: depot0; conditions:['e.ref==P[0]']; numParameters:1 }
+Depot { id: depotkv; label:"Kaufverträge warten auf Schuldbrief"; conditions:['e.number==P[0]']; numParameters:1 }
+Meter { id: mc1; label:"Zähler Bonitätsprüfung" }
+Meter { id: mc2; label:"Zähler Schuldbriefgeschäft" }
+Meter { id: mc5; label:"Zähler Kaufvertrag" }
+Meter { id: mc10; label:"Zähler Prüfung Grundbuchverwalter" }
+Meter { id: mc11; label:"Zähler Revision" }
+Meter { id: mend; label:"Meilenstein 5: Fall abgeschlossen" }
+Meter { id: mt2; label:"Meilenstein 2: Vertrag & Finanzierung zusammengeführt" }
+Meter { id: mt0; label:"Meilenstein 0: Ankunft" }
+Meter { id: mc0; label:"Zähler Erstberatung" }
+Meter { id: mc6; label:"Zähler Notariatstermin" }
+Meter { id: mc7; label:"Zähler Nachverfahren" }
+Meter { id: mc8; label:"Zähler Grundbuchanmeldung" }
+Meter { id: mc9; label:"Zähler Erfassung Tagebuch" }
+Meter { id: mc12; label:"Zähler Eintrag Hauptbuch" }
+Meter { id: mc3; label:"Zähler Überweisung Eigenmittel" }
+Meter { id: mc4; label:"Zähler Kreditauszahlung" }
+Leave { id: leave0; }
+Leave { id: leave1; }
+Leave { id: leave2; }
+Leave { id: leave3; }
+Set { id: st1; label:"Zeitstempel t1 (Bonität ok)"; attribute:"t1" }
+Set { id: setkp; label:"Kaufpreis ziehen [CHF]"; attribute:"kaufpreis" }
+Set { id: setsn; label:"Satz Notariat ziehen [‰]"; attribute:"satzNotariat" }
+Set { id: setsg; label:"Satz Grundbuch ziehen [‰]"; attribute:"satzGrundbuch" }
+Set { id: setss; label:"Satz Schuldbrief ziehen [‰]"; attribute:"satzSchuldbrief" }
+Set { id: set0; attribute:"ref" }
+Set { id: stkv; label:"Zeitstempel tKV (Kaufvertrag fertig)"; attribute:"tKV" }
+Set { id: st2; label:"Zeitstempel t2"; attribute:"t2" }
+Set { id: st0; label:"Zeitstempel t0"; attribute:"t0" }
+Set { id: st3; label:"Zeitstempel t3 (Beurkundung fertig)"; attribute:"t3" }
+Set { id: st4; label:"Zeitstempel t4 (Grundbuch fertig)"; attribute:"t4" }
+Get { id: getref; label:"Vertragsnummer des Schuldbriefs lesen"; attribute:"ref" }
+Get { id: gt1; attribute:"meterTime" }
+Get { id: get0; attribute:"number" }
+Get { id: gtkv; attribute:"meterTime" }
+Get { id: get1; attribute:"number" }
+Get { id: ge0; attribute:"t0" }
+Get { id: ge1; attribute:"t1" }
+Get { id: gekv; attribute:"tKV" }
+Get { id: ge2; attribute:"t2" }
+Get { id: ge3; attribute:"t3" }
+Get { id: ge4; attribute:"t4" }
+Get { id: gt2; attribute:"meterTime" }
+Get { id: gt0; attribute:"meterTime" }
+Get { id: getkp3; label:"Kaufpreis lesen"; attribute:"kaufpreis" }
+Get { id: getsn3; label:"Satz Notariat lesen"; attribute:"satzNotariat" }
+Get { id: gt3; attribute:"meterTime" }
+Get { id: getkp8; label:"Kaufpreis lesen"; attribute:"kaufpreis" }
+Get { id: getsg8; label:"Satz Grundbuch lesen"; attribute:"satzGrundbuch" }
+Get { id: getss8; label:"Satz Schuldbrief lesen"; attribute:"satzSchuldbrief" }
+Get { id: gt4; attribute:"meterTime" }
+
+// ===== Zufallsgrössen =====
+RandomExponential { id: randomexponential0; label:"Zwischenankunftszeit [d] (3.8 Kunden/Tag)"; mean:0.263 }
+RandomPERT { id: randompertkp; label:"Kaufpreis ZH [CHF] (Annahme)"; lower:800000; mode:1400000; upper:3000000 }
+RandomPERT { id: randompertsn; label:"Notariat Beurkundung [‰ Kaufpreis]"; lower:0.8; mode:1.0; upper:1.2 }
+RandomPERT { id: randompertsg; label:"Grundbuch Eigentumsübertragung [‰ Kaufpreis]"; lower:1.0; mode:1.5; upper:1.5 }
+RandomPERT { id: randompertss; label:"Schuldbrief Errichtung [‰ Pfandsumme]"; lower:1.5; mode:2.0; upper:2.0 }
+RandomPERT { id: randompert0; label:"Dauer Erstberatung"; lower:1; mode:1.5; upper:2 }
+RandomPERT { id: randompert1; lower:1; upper:7; mode:3 }
+RandomPERT { id: randompert2; lower:14; upper:42; mode:20 }
+RandomPERT { id: randompert3; lower:14; upper:28; mode:19 }
+RandomPERT { id: randompert4; label:"Wartezeit Kaufvertrag [d] (1/1.2/2 minus 4 h Arbeit = 0.8848 d)"; lower:0.1152; upper:1.1152; mode:0.3152 }
+RandomPERT { id: randompert5; label:"Wartezeit Nachverfahren [d] (2/7/14 minus 2 h Arbeit = 0.4424 d)"; lower:1.5576; upper:13.5576; mode:6.5576 }
+RandomPERT { id: randompert6; label:"Wartezeit Revision [d] (3/4/7 minus 4 h Arbeit = 0.8848 d)"; lower:2.1152; upper:6.1152; mode:3.1152 }
+RandomPERT { id: randompert7; upper:28; lower:1; mode:14 }
+RandomDiscrete { id: randomdiscrete0; values:[0, 1]; probabilities:[0.75, 0.25] }
+RandomDiscrete { id: randomdiscrete1; values:[0, 1]; probabilities:[0.99, 0.01] }
+RandomDiscrete { id: randomdiscrete2; values:[0, 1]; probabilities:[0.8, 0.2] }
+
+// ===== Parameter und Ergebnisanzeigen =====
+Number { id: nanteil; label:"Anteil Arbeitszeit Notariat für Handänderungen"; value:0.5 }
+Number { id: nstnot; label:"Personen Notare / Grundbuchverwalter"; value:3 }
+Number { id: nstma; label:"Personen Mitarbeitende Notariat/Grundbuchamt"; value:10 }
+Number { id: number0; label:"Wartezeit Anmeldung [d] (0.5 minus 1 h Arbeit = 0.2212 d)"; value:0.2788 }
+Number { id: number1; label:"Wartezeit Tagebuch [d] (1 minus 0.5 h Arbeit = 0.1106 d)"; value:0.8894 }
+Number { id: number4; value:2 }
+Number { id: number5; value:0.08 }
+Number { id: number6; value:1 }
+Number { id: nwzd; label:"Ø Durchlaufzeit abgeschlossene Fälle [d]" }
+Number { id: nwzk; label:"davon Kapazitätswartezeit [d]" }
+Number { id: nwzf; label:"davon fachliche Wartezeit (Verhandlung, Termin, Kaufvertrag, Revision, Nachverfahren, Anmeldung, Tagebuch) [d]" }
+Number { id: nwzs; label:"davon Synchronisation Bank-Ast [d]" }
+Number { id: nwzb; label:"davon Bearbeitung [d]" }
+Number { id: nsatz; label:"Stundensatz Angestellte [CHF/h] (Basis = Mitte der Range 100–250)"; value:175 }
+Number { id: nbel; label:"Belehnung (Pfandsumme / Kaufpreis)"; value:0.8 }
+Number { id: nswn; label:"Notariat: 0 = Stundensatz, 1 = Gebühr ZH"; value:1 }
+Number { id: nswg; label:"Grundbuchamt: 0 = Stundensatz, 1 = Gebühr ZH"; value:1 }
+Number { id: nh0; label:"Aufwand Erstberatung [h] (Bank)"; value:1.5 }
+Number { id: nh1; label:"Aufwand Bonitätsprüfung [h] (Bank)"; value:3 }
+Number { id: nh2; label:"Aufwand Schuldbriefgeschäft [h] (Bank)"; value:4 }
+Number { id: nh3; label:"Aufwand Überweisung Eigenmittel [h] (Bank)"; value:0.5 }
+Number { id: nh4; label:"Aufwand Kreditauszahlung [h] (Bank)"; value:0.7 }
+Number { id: nh5; label:"Aufwand Kaufvertrag [h] (Notariat)"; value:4 }
+Number { id: nh6; label:"Aufwand Notariatstermin [h] (Notariat)"; value:1 }
+Number { id: nh7; label:"Aufwand Nachverfahren [h] (Notariat)"; value:2 }
+Number { id: nh8; label:"Aufwand Grundbuchanmeldung [h] (Grundbuchamt)"; value:1 }
+Number { id: nh9; label:"Aufwand Erfassung Tagebuch [h] (Grundbuchamt)"; value:0.5 }
+Number { id: nh10; label:"Aufwand Prüfung Grundbuchverwalter [h] (Grundbuchamt)"; value:0.7 }
+Number { id: nh11; label:"Aufwand Revision [h] (Grundbuchamt)"; value:4 }
+Number { id: nh12; label:"Aufwand Eintrag Hauptbuch [h] (Grundbuchamt)"; value:0.7 }
+Number { id: nke; label:"Ø eigene Kosten je abgeschlossenem Fall [CHF]" }
+Number { id: nka; label:"Ø Abbruchkosten je abgeschlossenem Fall (umgelegt) [CHF]" }
+Number { id: nkb; label:"Ø Kosten Bank je Lauf [CHF]" }
+Number { id: nkn; label:"Ø Kosten Notariat je Lauf [CHF]" }
+Number { id: nkg; label:"Ø Kosten Grundbuchamt je Lauf [CHF]" }
+Number { id: nkt; label:"Ø Kosten gesamt je Lauf [CHF]" }
+Number { id: nkf; label:"Ø Vollkosten je abgeschlossenem Fall (eigen + Abbrüche) [CHF]" }
+Number { id: nkf100; label:"Ø Vollkosten je Fall bei 100 CHF/h (Untergrenze) [CHF]" }
+Number { id: nkf250; label:"Ø Vollkosten je Fall bei 250 CHF/h (Obergrenze) [CHF]" }
+Number { id: nftebo; label:"Benötigte Vollzeitstellen Bank Backoffice" }
+Number { id: nftefil; label:"Benötigte Vollzeitstellen Bank Filiale (alle Banken im Kreis)" }
+Number { id: nausn; label:"Auslastung Notare nach Arbeitsstunden [Anteil]" }
+Number { id: nausm; label:"Auslastung Mitarbeitende nach Arbeitsstunden [Anteil]" }
+Number { id: nbeln; label:"Belegung Notare (Fälle in Bearbeitung / Personen)" }
+Number { id: nbelm; label:"Belegung Mitarbeitende (Fälle in Bearbeitung / Personen)" }
+
+// ===== Funktionen =====
+
+Function { id: fmatch; label:"Paarbildung Kaufvertrag / Schuldbrief"; numParameters:2; numMeasures:1;
+  context: var kvDa = {}; var sbDa = {}; var lastKv = -1; var lastSb = -1;
+  init: kvDa = {}; sbDa = {}; lastKv = -1; lastSb = -1; M[0] = -1;
+  code: {
+    // P[0] Nummer des zuletzt fertigen Kaufvertrags, P[1] Vertragsnummer (ref) des zuletzt fertigen Schuldbriefs
+    // M[0] Nummer des zuletzt vollständigen Paars: gibt genau dieses Paar in depotkv und depot0 frei
+    var k = P[0]; var s = P[1];
+    if (typeof k === "number" && isFinite(k) && k !== lastKv) {
+        lastKv = k;
+        if (sbDa[k]) { delete sbDa[k]; M[0] = k; } else { kvDa[k] = true; }
+    }
+    if (typeof s === "number" && isFinite(s) && s !== lastSb) {
+        lastSb = s;
+        if (kvDa[s]) { delete kvDa[s]; M[0] = s; } else { sbDa[s] = true; }
+    }
+  } }
+
+Function { id: fpoolma; label:"Pool Mitarbeitende Notariat/Grundbuchamt (Kaufvertrag, Nachverfahren, Anmeldung, Tagebuch, Revision, Hauptbuch)"; numParameters:14; numMeasures:7;
+  code: {
+    // Dynamischer Pool nach Nachfrage: freie Personen gehen an Posten mit wartenden Fällen (längste Warteschlange zuerst)
+    // P[0..n-1] Belegung je Posten, P[n..n+m-1] Warteschlangen (qpost: zugehöriger Posten), P[n+m] Personen, P[n+m+1] Anteil Arbeitszeit
+    // M[0..n-1] Kapazität je Posten, M[n] Summe Belegung (für Auslastung)
+    var n = 6; var qpost = [0, 1, 2, 3, 4, 5]; var m = qpost.length;
+    function safe(x) { x = Number(x); return isFinite(x) ? x : 0; }
+    var staff = Math.max(1, Math.round(safe(P[n + m]) * safe(P[n + m + 1])));
+    var load = []; var wait = []; var extra = []; var total = 0;
+    for (var i = 0; i < n; i++) { load.push(safe(P[i])); wait.push(0); extra.push(0); total += load[i]; }
+    for (var j = 0; j < m; j++) { wait[qpost[j]] += safe(P[n + j]); }
+    var free = Math.max(0, staff - total);
+    while (free > 0) {
+        var best = -1; var bv = 0;
+        for (var k = 0; k < n; k++) { var v = wait[k] - extra[k]; if (v > bv) { bv = v; best = k; } }
+        if (best < 0) { break; }
+        extra[best] += 1; free -= 1;
+    }
+    for (var p = 0; p < n; p++) { M[p] = load[p] + extra[p]; }
+    M[n] = total;
+  } }
+
+Function { id: fpoolnot; label:"Pool Notare / Grundbuchverwalter (Notariatstermin, Prüfung Grundbuchverwalter)"; numParameters:7; numMeasures:3;
+  code: {
+    // Dynamischer Pool nach Nachfrage: freie Personen gehen an Posten mit wartenden Fällen (längste Warteschlange zuerst)
+    // P[0..n-1] Belegung je Posten, P[n..n+m-1] Warteschlangen (qpost: zugehöriger Posten), P[n+m] Personen, P[n+m+1] Anteil Arbeitszeit
+    // M[0..n-1] Kapazität je Posten, M[n] Summe Belegung (für Auslastung)
+    var n = 2; var qpost = [0, 1, 1]; var m = qpost.length;
+    function safe(x) { x = Number(x); return isFinite(x) ? x : 0; }
+    // Alle Personen, jede mit Teilzeitanteil: der Anteil steckt in der Arbeitsdauer (fdauer)
+    var staff = Math.max(1, Math.round(safe(P[n + m])));
+    var load = []; var wait = []; var extra = []; var total = 0;
+    for (var i = 0; i < n; i++) { load.push(safe(P[i])); wait.push(0); extra.push(0); total += load[i]; }
+    for (var j = 0; j < m; j++) { wait[qpost[j]] += safe(P[n + j]); }
+    var free = Math.max(0, staff - total);
+    while (free > 0) {
+        var best = -1; var bv = 0;
+        for (var k = 0; k < n; k++) { var v = wait[k] - extra[k]; if (v > bv) { bv = v; best = k; } }
+        if (best < 0) { break; }
+        extra[best] += 1; free -= 1;
+    }
+    for (var p = 0; p < n; p++) { M[p] = load[p] + extra[p]; }
+    M[n] = total;
+  } }
+
+Function { id: fdauer; label:"Arbeitsdauer [d] aus Aufwand [h] (1650 h pro Vollzeitstelle und Jahr)"; numParameters:9; numMeasures:8;
+  code: {
+    // Kalendertage, die eine Person für den Aufwand braucht: h / (1650 / 365)
+    // Mitarbeitende: P[0] Nachverfahren, P[1] Anmeldung, P[2] Tagebuch, P[3] Kaufvertrag, P[4] Revision, P[5] Hauptbuch (Pool = Personen x Anteil, volle Stellen)
+    // Notare: P[6] Notariatstermin, P[7] Prüfung (Pool = Personen, jede nur mit Anteil P[8] verfügbar)
+    M[0] = P[0] * 365 / 1650;
+    M[1] = P[1] * 365 / 1650;
+    M[2] = P[2] * 365 / 1650;
+    M[3] = P[3] * 365 / 1650;
+    M[4] = P[4] * 365 / 1650;
+    M[5] = P[5] * 365 / 1650;
+    M[6] = P[6] * 365 / 1650 / P[8];
+    M[7] = P[7] * 365 / 1650 / P[8];
+  } }
+
+Function { id: fphase; label:"Phasendauern abgeschlossener Fälle (Summen, laufender Lauf)"; numParameters:7; numMeasures:8;
+  context: var accP = [0, 0, 0, 0, 0, 0, 0]; var lastP = 0;
+  init: accP = [0, 0, 0, 0, 0, 0, 0]; lastP = 0;
+  code: {
+    // P[0] Zähler abgeschlossene Fälle, P[1..6] Zeitstempel t0, t1, tKV, t2, t3, t4 des eben abgeschlossenen Falls
+    // M[0..4] Summe Dauer Phase 1..5, M[5] Summe Synchronisationswartezeit (t2 - tKV), M[6] Summe Durchlaufzeit, M[7] Anzahl
+    function safe(x) { return (typeof x === "number" && isFinite(x)) ? x : 0; }
+    var n = safe(P[0]);
+    if (n > lastP) {
+        var k = n - lastP;
+        var t0 = safe(P[1]), t1 = safe(P[2]), tkv = safe(P[3]), t2 = safe(P[4]), t3 = safe(P[5]), t4 = safe(P[6]);
+        var d = [t1 - t0, t2 - t1, t3 - t2, t4 - t3, now - t4, t2 - tkv, now - t0];
+        for (var i = 0; i < 7; i++) { accP[i] += k * d[i]; }
+        lastP = n;
+    }
+    for (var j = 0; j < 7; j++) { M[j] = accP[j]; }
+    M[7] = n;
+  } }
+
+Function { id: fwz; label:"Durchlaufzeit je Phase: Dauer, Kapazitätswartezeit, fachliche Wartezeit, Synchronisation, Bearbeitung"; numParameters:30; numMeasures:31;
+  code: {
+    // P[0..7] MM aus statphase (Summen Phase 1..5, Sync, Durchlauf, Anzahl), P[8..22] MM aus statwz, P[23] Revisionen je Prüfung (fkfall)
+    // P[24] MM Wartezeit Warteschlange Notariatstermin qnt (statwzqnt, Phase 3)
+    // statwz: 0/1 Queues Phase 1, 2 Queue Phase 2 (Kaufvertrag), 3 Bank-Ast Schuldbrief (parallel, nur Info), 4 Verhandlung, 5 Terminwartezeit,
+    //   6 Revisions-Queue (gewichtet), 7..14 weitere Queues mit Phase gemäss map (modellspezifisch)
+    // M[5*p+0..4] Phase p+1: Dauer, Kapazitätswartezeit, fachliche Wartezeit, Synchronisation, Bearbeitung (Rest)
+    // M[25] Durchlaufzeit, M[26] Kapazitätswartezeit, M[27] fachliche Wartezeit, M[28] Synchronisation, M[29] Bearbeitung, M[30] Wartezeit Bank-Ast
+    var map = [3, 4, 4, 4, 4, 5, 5, 5];
+    function safe(x) { return (typeof x === "number" && isFinite(x)) ? x : 0; }
+    function q(i) { return safe(P[8 + i]); }
+    var n = safe(P[7]);
+    var r = safe(P[23]);
+    var D = [];
+    for (var p = 0; p < 5; p++) { D.push(n > 0 ? safe(P[p]) / n : 0); }
+    var sync = n > 0 ? safe(P[5]) / n : 0;
+    var total = n > 0 ? safe(P[6]) / n : 0;
+    var kap = [q(0) + q(1), q(2), 0, r * q(6), 0];
+    for (var i = 0; i < 8; i++) { kap[map[i] - 1] += q(7 + i); }
+    kap[2] += safe(P[24]);
+    var fach = [0, q(4) + safe(P[28]), q(5) + safe(P[25]), safe(P[26]) + safe(P[27]) + r * safe(P[29]), 0]; // Wartezeit ohne Personal: P[25] Nachverfahren, P[26] Anmeldung, P[27] Tagebuch, P[28] Kaufvertrag, P[29] Revision
+    var sy = [0, sync, 0, 0, 0];
+    var sK = 0, sF = 0, sB = 0;
+    for (var p2 = 0; p2 < 5; p2++) {
+        var b = D[p2] - kap[p2] - fach[p2] - sy[p2];
+        M[5 * p2] = D[p2]; M[5 * p2 + 1] = kap[p2]; M[5 * p2 + 2] = fach[p2]; M[5 * p2 + 3] = sy[p2]; M[5 * p2 + 4] = b;
+        sK += kap[p2]; sF += fach[p2]; sB += b;
+    }
+    M[25] = total; M[26] = sK; M[27] = sF; M[28] = sync; M[29] = sB; M[30] = q(3);
+  } }
+
+Function { id: fgebn; label:"Gebühr Notariat ZH kumuliert [CHF]"; numParameters:3;
+  context: var accGebNotariat = 0; var lastGebNotariat = 0;
+  init: accGebNotariat = 0; lastGebNotariat = 0;
+  code: {
+    // Pro Fall beim Notariatstermin: Kaufpreis x Satz [Promille] / 1000 x 1.081 (MwSt)
+    // P[0] Zähler Notariatstermin, P[1] Kaufpreis, P[2] Satz Notariat
+    function safe(x) { return (typeof x === "number" && isFinite(x)) ? x : 0; }
+    var n = safe(P[0]);
+    if (n > lastGebNotariat) {
+        accGebNotariat += (n - lastGebNotariat) * safe(P[1]) * safe(P[2]) / 1000 * 1.081;
+        lastGebNotariat = n;
+    }
+    M[0] = accGebNotariat;
+  } }
+
+Function { id: fgebg; label:"Gebühren Grundbuch + Schuldbrief ZH kumuliert [CHF]"; numParameters:5; numMeasures:2;
+  context: var accGebGrundbuch = 0; var accGebSchuldbrief = 0; var lastGebGrundbuch = 0;
+  init: accGebGrundbuch = 0; accGebSchuldbrief = 0; lastGebGrundbuch = 0;
+  code: {
+    // Pro Fall beim Eintrag ins Hauptbuch:
+    // Grundbuch = max(100, Kaufpreis x Satz Grundbuch / 1000), Schuldbrief = Kaufpreis x Belehnung x Satz Schuldbrief / 1000
+    // P[0] Zähler Eintrag Hauptbuch, P[1] Kaufpreis, P[2] Satz Grundbuch, P[3] Satz Schuldbrief, P[4] Belehnung
+    function safe(x) { return (typeof x === "number" && isFinite(x)) ? x : 0; }
+    var n = safe(P[0]);
+    if (n > lastGebGrundbuch) {
+        var k = n - lastGebGrundbuch;
+        accGebGrundbuch += k * Math.max(100, safe(P[1]) * safe(P[2]) / 1000);
+        accGebSchuldbrief += k * safe(P[1]) * safe(P[4]) * safe(P[3]) / 1000;
+        lastGebGrundbuch = n;
+    }
+    M[0] = accGebGrundbuch;
+    M[1] = accGebSchuldbrief;
+  } }
+
+Function { id: fkosten; label:"Kosten je Stelle (laufender Lauf)"; numParameters:34; numMeasures:13;
+  code: {
+    // P[0..12] Zähler, P[13..25] Aufwand [h] je Schritt, P[26..28] Stundensatz Bank/Notariat/Grundbuchamt
+    // P[29] Gebühr Notariat, P[30] Gebühr Grundbuch, P[31] Gebühr Schuldbrief, P[32] Schalter Notariat, P[33] Schalter Grundbuchamt
+    // Schritte: 0-4 Bank, 5-7 Notariat, 8-12 Grundbuchamt
+    // M[0..2] Stunden Bank/Notariat/Grundbuchamt, M[3..5] Kosten Bank/Notariat/Grundbuchamt [CHF], M[6] gesamt
+    // M[7] Gebühr Notariat, M[8] Gebühren Grundbuch + Schuldbrief
+    function safe(x) { return (typeof x === "number" && isFinite(x)) ? x : 0; }
+    var h = [0, 0, 0];
+    for (var i = 0; i < 13; i++) {
+        var s = i <= 4 ? 0 : (i <= 7 ? 1 : 2);
+        h[s] += safe(P[i]) * safe(P[13 + i]);
+    }
+    var feeN = safe(P[29]);
+    var feeG = safe(P[30]) + safe(P[31]);
+    M[0] = h[0]; M[1] = h[1]; M[2] = h[2];
+    M[3] = h[0] * safe(P[26]);
+    M[4] = safe(P[32]) >= 1 ? feeN : h[1] * safe(P[27]);
+    M[5] = safe(P[33]) >= 1 ? feeG : h[2] * safe(P[28]);
+    M[6] = M[3] + M[4] + M[5];
+    M[7] = feeN;
+    M[8] = feeG;
+    // M[9..12] Stunden je Ressource: Filiale, Backoffice, Notare, Mitarbeitende (modellspezifische Zuordnung)
+    var res = [[0], [1, 2, 3, 4], [6, 10], [5, 7, 8, 9, 11, 12]];
+    for (var r = 0; r < 4; r++) {
+        var hr = 0;
+        for (var q = 0; q < res[r].length; q++) { hr += safe(P[res[r][q]]) * safe(P[13 + res[r][q]]); }
+        M[9 + r] = hr;
+    }
+  } }
+
+Function { id: fhpfad; label:"Stunden je Fall auf dem Prozesspfad (modellspezifisch)"; numParameters:13; numMeasures:6;
+  code: {
+    // P: nh0 Erstberatung, nh1 Bonität, nh2 Schuldbrief, nh3 Überweisung, nh4 Kreditauszahlung, nh5 Kaufvertrag, nh6 Notariatstermin,
+    //    nh7 Nachverfahren, nh8 Grundbuchanmeldung, nh9 Tagebuch, nh10 Prüfung, nh11 Revision, nh12 Hauptbuch
+    // M[0] Bank je abgeschl. Fall, M[1] Notariat, M[2] Grundbuchamt (ohne Revision), M[3] Zusatzstunden je Revision (Revision + erneute Prüfung)
+    // M[4] Stunden je Abbruch nach Erstberatung, M[5] Stunden je Ablehnung Bonität
+    function safe(x) { return (typeof x === "number" && isFinite(x)) ? x : 0; }
+    M[0] = safe(P[0]) + safe(P[1]) + safe(P[2]) + safe(P[3]) + safe(P[4]);
+    M[1] = safe(P[5]) + safe(P[6]) + safe(P[7]);
+    M[2] = safe(P[8]) + safe(P[9]) + safe(P[10]) + safe(P[12]);
+    M[3] = safe(P[11]) + safe(P[10]);
+    M[4] = safe(P[0]);
+    M[5] = safe(P[0]) + safe(P[1]);
+  } }
+
+Function { id: fkfall; label:"Kosten je abgeschlossenem Fall: eigener Aufwand, Abbrüche, Vollkosten (gleich in beiden Modellen)"; numParameters:19; numMeasures:16;
+  code: {
+    // P[0..9] MM aus statcnt: abgeschl. Fälle, Abbrüche Erstberatung, Ablehnungen Bonität, Prüfungen, Revisionen,
+    //   Gebühr Notariat gesamt, Anzahl Gebührenfälle Notariat, Gebühr Grundbuch, Gebühr Schuldbrief, Anzahl Gebührenfälle Grundbuch
+    // P[10..15] aus fhpfad, P[16] Stundensatz, P[17] Schalter Notariat, P[18] Schalter Grundbuchamt
+    // Abgeschlossene Fälle tragen nur ihren eigenen Aufwand; offene Fälle bei Laufende zählen nicht mit.
+    function safe(x) { return (typeof x === "number" && isFinite(x)) ? x : 0; }
+    var n = safe(P[0]);
+    var first = safe(P[3]) - safe(P[4]);
+    var r = first > 0 ? safe(P[4]) / first : 0;
+    var hB = safe(P[10]);
+    var hN = safe(P[11]);
+    var hG = safe(P[12]) + r * safe(P[13]);
+    var feeN = safe(P[6]) > 0 ? safe(P[5]) / safe(P[6]) : 0;
+    var feeG = safe(P[9]) > 0 ? (safe(P[7]) + safe(P[8])) / safe(P[9]) : 0;
+    var swN = safe(P[17]) >= 1; var swG = safe(P[18]) >= 1;
+    var hAbbr = safe(P[1]) * safe(P[14]) + safe(P[2]) * safe(P[15]);
+    function calc(rate) {
+        var cB = hB * rate; var cN = swN ? feeN : hN * rate; var cG = swG ? feeG : hG * rate;
+        var eigen = cB + cN + cG;
+        var abbr = hAbbr * rate;
+        return [cB, cN, cG, eigen, abbr, n > 0 ? abbr / n : 0];
+    }
+    var c = calc(safe(P[16]));
+    M[0] = hB; M[1] = hN; M[2] = hG;
+    M[3] = c[0]; M[4] = c[1]; M[5] = c[2]; M[6] = c[3];
+    M[7] = c[4]; M[8] = c[5]; M[9] = c[3] + c[5];
+    var lo = calc(100); var hi = calc(250);
+    M[10] = lo[3] + lo[5]; M[11] = hi[3] + hi[5];
+    M[12] = lo[3]; M[13] = hi[3];
+    M[14] = safe(P[1]) + safe(P[2]);
+    M[15] = r;
+  } }
+
+Function { id: fausl; label:"Auslastung je Ressource und benötigte Vollzeitstellen (gleich in beiden Modellen)"; numParameters:11; numMeasures:10;
+  code: {
+    // P[0..3] Stunden je Lauf: Filiale, Backoffice, Notare, Mitarbeitende (MM aus statres)
+    // P[4..6] Personen Filiale, Notare, Mitarbeitende; P[7..9] zeitgewichtete Belegung Filiale, Notare, Mitarbeitende (MM aus statbel)
+    // M[0..3] benötigte Vollzeitstellen (1650 h/Jahr) Filiale, Backoffice, Notare, Mitarbeitende
+    // M[4..6] Auslastung nach Arbeitsstunden Filiale, Notare, Mitarbeitende; M[7..9] Belegung / Personen
+    function safe(x) { return (typeof x === "number" && isFinite(x)) ? x : 0; }
+    var jahre = now > 0 ? now / 365 : 1;
+    for (var i = 0; i < 4; i++) { M[i] = safe(P[i]) / jahre / 1650; }
+    // P[10] Anteil Arbeitszeit Notariat: wirksame Personen = max(1, gerundet Personen x Anteil); Filiale unbeschränkt (P[4] leer)
+    var s = safe(P[10]);
+    var st = [safe(P[4]), safe(P[5]) * s, Math.max(1, Math.round(safe(P[6]) * s))];
+    var pb = [st[0], safe(P[5]), st[2]]; // Notare: Personen mit Teilzeitanteil, nicht gerundet
+    var fte = [M[0], M[2], M[3]];
+    for (var j = 0; j < 3; j++) {
+        M[4 + j] = st[j] > 0 ? fte[j] / st[j] : 0;
+        M[7 + j] = pb[j] > 0 ? safe(P[7 + j]) / pb[j] : 0;
+    }
+  } }
+
+// ===== Statistik und Steuerung =====
+Statistics { id: statwarte; label:"Wartezeiten ohne Personal: Kaufvertrag, Revision"; numParameters:2 }
+Statistics { id: statphase; label:"Phasendauern je Lauf (Endstand, Mittel über Wiederholungen)"; numParameters:8; quantile:1; cumulative:true }
+Statistics { id: statwz; label:"Wartezeiten je Warteschlange und fachliche Wartezeiten"; numParameters:15 }
+Statistics { id: statwzqnt; label:"Wartezeit Warteschlange Notariatstermin (Notar, Kapazität Phase 3) und Wartezeit Nachverfahren (fachlich)"; numParameters:2 }
+Statistics { id: statkosten; label:"Kosten je Lauf (Endstand, Mittel über Wiederholungen)"; numParameters:10; quantile:1; cumulative:true }
+Statistics { id: statcnt; label:"Zähler je Lauf für Kosten je Fall (Endstand, Mittel über Wiederholungen)"; numParameters:10; quantile:1; cumulative:true }
+Statistics { id: statres; label:"Stunden je Ressource je Lauf (Endstand, Mittel über Wiederholungen)"; numParameters:4; quantile:1; cumulative:true }
+Statistics { id: statbel; label:"Belegung je Ressource (zeitgewichtet)"; numParameters:3; timeAverage:true }
+SummaryStatistics { id: summarystatistics3; label:"Durchlaufzeit (Ende-zu-Ende)" }
+Chart { id: chart0; overlayReplications:true }
+Steering { id: steering0; duration:3000; replications:40; seed:100 }
+
+// ===== Materialfluss (Pipe: Ausgang -> Eingang) =====
+perform0.outlet -> mc1.inlet;  mc1.outlet -> decide0.inlet;  perform2.outlet -> mc2.inlet;
+mc2.outlet -> getref.inlet;  getref.outlet -> depot0.inlet;  depot0.outlets[0] -> lineup0.inlets[0];
+lineup0.outlets[0] -> leave0.inlet;  decide0.outlets[0] -> qt1.inlet;  qt1.outlet -> gt1.inlet;
+gt1.outlet -> st1.inlet;  st1.outlet -> setkp.inlet;  setkp.outlet -> setsn.inlet;  setsn.outlet -> setsg.inlet;
+setsg.outlet -> setss.inlet;  setss.outlet -> lineup1.inlets[1];  provide0.outlet -> lineup1.inlets[0];
+lineup1.outlets[0] -> set0.inlet;  lineup1.outlets[1] -> get0.inlet;  perform1.outlet -> pwkv.inlet;
+pwkv.outlet -> mc5.inlet;  mc5.outlet -> qtkv.inlet;  qtkv.outlet -> gtkv.inlet;  gtkv.outlet -> stkv.inlet;
+stkv.outlet -> get1.inlet;  get1.outlet -> depotkv.inlet;  depotkv.outlets[0] -> lineup0.inlets[1];
+get0.outlet -> perform10.inlet;  perform7.outlet -> mc10.inlet;  mc10.outlet -> decide1.inlet;
+perform12.outlet -> pwrev.inlet;  pwrev.outlet -> mc11.inlet;  mc11.outlet -> qrw.inlet;
+qrw.outlet -> perform7.inlet;  perform14.outlet -> ge0.inlet;  ge0.outlet -> ge1.inlet;
+ge1.outlet -> gekv.inlet;  gekv.outlet -> ge2.inlet;  ge2.outlet -> ge3.inlet;  ge3.outlet -> ge4.inlet;
+ge4.outlet -> mend.inlet;  mend.outlet -> leave1.inlet;  lineup0.outlets[1] -> mt2.inlet;
+mt2.outlet -> qt2.inlet;  qt2.outlet -> gt2.inlet;  gt2.outlet -> st2.inlet;  st2.outlet -> perform15.inlet;
+perform15.outlet -> qnt.inlet;  qnt.outlet -> perform3.inlet;  arrive0.outlet -> mt0.inlet;
+mt0.outlet -> qt0.inlet;  qt0.outlet -> gt0.inlet;  gt0.outlet -> st0.inlet;  st0.outlet -> queue0.inlet;
+queue0.outlet -> perform9.inlet;  perform9.outlet -> mc0.inlet;  mc0.outlet -> decide2.inlet;
+decide2.outlets[1] -> leave2.inlet;  decide0.outlets[1] -> leave3.inlet;  set0.outlet -> queue1.inlet;
+queue1.outlet -> perform2.inlet;  decide2.outlets[0] -> queue2.inlet;  queue2.outlet -> perform0.inlet;
+perform10.outlet -> queue3.inlet;  queue3.outlet -> perform1.inlet;  perform3.outlet -> getkp3.inlet;
+getkp3.outlet -> getsn3.inlet;  getsn3.outlet -> mc6.inlet;  mc6.outlet -> queue4.inlet;
+queue4.outlet -> perform4.inlet;  perform4.outlet -> pwnv.inlet;  pwnv.outlet -> mc7.inlet;
+mc7.outlet -> qt3.inlet;  qt3.outlet -> gt3.inlet;  gt3.outlet -> st3.inlet;  st3.outlet -> queue5.inlet;
+queue5.outlet -> perform5.inlet;  perform5.outlet -> pwga.inlet;  pwga.outlet -> mc8.inlet;
+mc8.outlet -> queue6.inlet;  queue6.outlet -> perform6.inlet;  perform6.outlet -> pwtb.inlet;
+pwtb.outlet -> mc9.inlet;  mc9.outlet -> queue7.inlet;  queue7.outlet -> perform7.inlet;
+decide1.outlets[0] -> queue8.inlet;  queue8.outlet -> perform8.inlet;  perform8.outlet -> getkp8.inlet;
+getkp8.outlet -> getsg8.inlet;  getsg8.outlet -> getss8.inlet;  getss8.outlet -> mc12.inlet;
+mc12.outlet -> qt4.inlet;  qt4.outlet -> gt4.inlet;  gt4.outlet -> st4.inlet;  st4.outlet -> queue9.inlet;
+queue9.outlet -> perform11.inlet;  perform11.outlet -> mc3.inlet;  mc3.outlet -> queue10.inlet;
+queue10.outlet -> perform13.inlet;  perform13.outlet -> mc4.inlet;  mc4.outlet -> queue11.inlet;
+queue11.outlet -> perform14.inlet;  decide1.outlets[1] -> queue12.inlet;  queue12.outlet -> perform12.inlet;
+
+// ===== Signalfluss (Wire: Messwert -> Parameter) =====
+get1.measureValue -> fmatch.parameters[0];  getref.measureValue -> fmatch.parameters[1];
+fmatch.measures[0] -> depotkv.parameters[1];
+randomdiscrete0.measureRandomVariate -> decide0.parameterSelectedOutlet;
+randomexponential0.measureRandomVariate -> arrive0.parameterDuration;  gt1.measureValue -> st1.parameterValue;
+randompertkp.measureRandomVariate -> setkp.parameterValue;
+randompertsn.measureRandomVariate -> setsn.parameterValue;
+randompertsg.measureRandomVariate -> setsg.parameterValue;
+randompertss.measureRandomVariate -> setss.parameterValue;
+randompert4.measureRandomVariate -> statwarte.parameters[0];
+randompert6.measureRandomVariate -> statwarte.parameters[1];  statwarte.measures[2] -> fwz.parameters[28];
+statwarte.measures[3] -> fwz.parameters[29];  gtkv.measureValue -> stkv.parameterValue;
+fmatch.measures[0] -> depot0.parameters[1];  get0.measureValue -> set0.parameterValue;
+randomdiscrete1.measureRandomVariate -> decide1.parameterSelectedOutlet;  gt2.measureValue -> st2.parameterValue;
+gt0.measureValue -> st0.parameterValue;  randompert0.measureRandomVariate -> perform9.parameterDuration;
+randomdiscrete2.measureRandomVariate -> decide2.parameterSelectedOutlet;
+randompert1.measureRandomVariate -> perform0.parameterDuration;
+randompert2.measureRandomVariate -> perform2.parameterDuration;
+randompert3.measureRandomVariate -> perform10.parameterDuration;
+randompert4.measureRandomVariate -> pwkv.parameterDuration;  perform1.measureLoad -> fpoolma.parameters[0];
+perform4.measureLoad -> fpoolma.parameters[1];  perform5.measureLoad -> fpoolma.parameters[2];
+perform6.measureLoad -> fpoolma.parameters[3];  perform12.measureLoad -> fpoolma.parameters[4];
+perform8.measureLoad -> fpoolma.parameters[5];  queue3.measureLoad -> fpoolma.parameters[6];
+queue4.measureLoad -> fpoolma.parameters[7];  queue5.measureLoad -> fpoolma.parameters[8];
+queue6.measureLoad -> fpoolma.parameters[9];  queue12.measureLoad -> fpoolma.parameters[10];
+queue8.measureLoad -> fpoolma.parameters[11];  nstma.measureValue -> fpoolma.parameters[12];
+nanteil.measureValue -> fpoolma.parameters[13];  fpoolma.measures[0] -> perform1.parameterCapacity;
+fpoolma.measures[1] -> perform4.parameterCapacity;  fpoolma.measures[2] -> perform5.parameterCapacity;
+fpoolma.measures[3] -> perform6.parameterCapacity;  fpoolma.measures[4] -> perform12.parameterCapacity;
+fpoolma.measures[5] -> perform8.parameterCapacity;  perform3.measureLoad -> fpoolnot.parameters[0];
+perform7.measureLoad -> fpoolnot.parameters[1];  qnt.measureLoad -> fpoolnot.parameters[2];
+queue7.measureLoad -> fpoolnot.parameters[3];  qrw.measureLoad -> fpoolnot.parameters[4];
+nstnot.measureValue -> fpoolnot.parameters[5];  nanteil.measureValue -> fpoolnot.parameters[6];
+fpoolnot.measures[0] -> perform3.parameterCapacity;  fpoolnot.measures[1] -> perform7.parameterCapacity;
+leave1.measureNumPassed -> chart0.parameters[0];  nh5.measureValue -> fdauer.parameters[3];
+nh11.measureValue -> fdauer.parameters[4];  nh12.measureValue -> fdauer.parameters[5];
+nh6.measureValue -> fdauer.parameters[6];  nh10.measureValue -> fdauer.parameters[7];
+nanteil.measureValue -> fdauer.parameters[8];  fdauer.measures[3] -> perform1.parameterDuration;
+fdauer.measures[4] -> perform12.parameterDuration;  fdauer.measures[5] -> perform8.parameterDuration;
+fdauer.measures[6] -> perform3.parameterDuration;  fdauer.measures[7] -> perform7.parameterDuration;
+nh7.measureValue -> fdauer.parameters[0];  nh8.measureValue -> fdauer.parameters[1];
+nh9.measureValue -> fdauer.parameters[2];  fdauer.measures[0] -> perform4.parameterDuration;
+fdauer.measures[1] -> perform5.parameterDuration;  fdauer.measures[2] -> perform6.parameterDuration;
+gt3.measureValue -> st3.parameterValue;  gt4.measureValue -> st4.parameterValue;
+randompert5.measureRandomVariate -> pwnv.parameterDuration;
+randompert6.measureRandomVariate -> pwrev.parameterDuration;  number0.measureValue -> pwga.parameterDuration;
+number1.measureValue -> pwtb.parameterDuration;  number4.measureValue -> perform11.parameterDuration;
+number5.measureValue -> perform13.parameterDuration;  number6.measureValue -> perform14.parameterDuration;
+randompert7.measureRandomVariate -> perform15.parameterDuration;
+leave1.measureSojourn -> summarystatistics3.parameterValue;  mend.measureNumPassed -> fphase.parameters[0];
+ge0.measureValue -> fphase.parameters[1];  ge1.measureValue -> fphase.parameters[2];
+gekv.measureValue -> fphase.parameters[3];  ge2.measureValue -> fphase.parameters[4];
+ge3.measureValue -> fphase.parameters[5];  ge4.measureValue -> fphase.parameters[6];
+fphase.measures[0] -> statphase.parameters[0];  fphase.measures[1] -> statphase.parameters[1];
+fphase.measures[2] -> statphase.parameters[2];  fphase.measures[3] -> statphase.parameters[3];
+fphase.measures[4] -> statphase.parameters[4];  fphase.measures[5] -> statphase.parameters[5];
+fphase.measures[6] -> statphase.parameters[6];  fphase.measures[7] -> statphase.parameters[7];
+queue0.measureWait -> statwz.parameters[0];  queue2.measureWait -> statwz.parameters[1];
+queue3.measureWait -> statwz.parameters[2];  queue1.measureWait -> statwz.parameters[3];
+randompert3.measureRandomVariate -> statwz.parameters[4];
+randompert7.measureRandomVariate -> statwz.parameters[5];  queue12.measureWait -> statwz.parameters[6];
+queue4.measureWait -> statwz.parameters[7];  queue5.measureWait -> statwz.parameters[8];
+queue6.measureWait -> statwz.parameters[9];  queue7.measureWait -> statwz.parameters[10];
+queue8.measureWait -> statwz.parameters[11];  queue9.measureWait -> statwz.parameters[12];
+queue10.measureWait -> statwz.parameters[13];  queue11.measureWait -> statwz.parameters[14];
+randompert5.measureRandomVariate -> statwzqnt.parameters[1];  statwzqnt.measures[3] -> fwz.parameters[25];
+number0.measureValue -> fwz.parameters[26];  number1.measureValue -> fwz.parameters[27];
+qnt.measureWait -> statwzqnt.parameters[0];  statwzqnt.measures[2] -> fwz.parameters[24];
+statphase.measures[8] -> fwz.parameters[0];  statphase.measures[9] -> fwz.parameters[1];
+statphase.measures[10] -> fwz.parameters[2];  statphase.measures[11] -> fwz.parameters[3];
+statphase.measures[12] -> fwz.parameters[4];  statphase.measures[13] -> fwz.parameters[5];
+statphase.measures[14] -> fwz.parameters[6];  statphase.measures[15] -> fwz.parameters[7];
+statwz.measures[15] -> fwz.parameters[8];  statwz.measures[16] -> fwz.parameters[9];
+statwz.measures[17] -> fwz.parameters[10];  statwz.measures[18] -> fwz.parameters[11];
+statwz.measures[19] -> fwz.parameters[12];  statwz.measures[20] -> fwz.parameters[13];
+statwz.measures[21] -> fwz.parameters[14];  statwz.measures[22] -> fwz.parameters[15];
+statwz.measures[23] -> fwz.parameters[16];  statwz.measures[24] -> fwz.parameters[17];
+statwz.measures[25] -> fwz.parameters[18];  statwz.measures[26] -> fwz.parameters[19];
+statwz.measures[27] -> fwz.parameters[20];  statwz.measures[28] -> fwz.parameters[21];
+statwz.measures[29] -> fwz.parameters[22];  fkfall.measures[15] -> fwz.parameters[23];
+fwz.measures[25] -> nwzd.parameterValue;  fwz.measures[26] -> nwzk.parameterValue;
+fwz.measures[27] -> nwzf.parameterValue;  fwz.measures[28] -> nwzs.parameterValue;
+fwz.measures[29] -> nwzb.parameterValue;  getkp3.measureValue -> fgebn.parameters[1];
+getsn3.measureValue -> fgebn.parameters[2];  mc6.measureNumPassed -> fgebn.parameters[0];
+getkp8.measureValue -> fgebg.parameters[1];  getsg8.measureValue -> fgebg.parameters[2];
+getss8.measureValue -> fgebg.parameters[3];  nbel.measureValue -> fgebg.parameters[4];
+mc12.measureNumPassed -> fgebg.parameters[0];  mc0.measureNumPassed -> fkosten.parameters[0];
+mc1.measureNumPassed -> fkosten.parameters[1];  mc2.measureNumPassed -> fkosten.parameters[2];
+mc3.measureNumPassed -> fkosten.parameters[3];  mc4.measureNumPassed -> fkosten.parameters[4];
+mc5.measureNumPassed -> fkosten.parameters[5];  mc6.measureNumPassed -> fkosten.parameters[6];
+mc7.measureNumPassed -> fkosten.parameters[7];  mc8.measureNumPassed -> fkosten.parameters[8];
+mc9.measureNumPassed -> fkosten.parameters[9];  mc10.measureNumPassed -> fkosten.parameters[10];
+mc11.measureNumPassed -> fkosten.parameters[11];  mc12.measureNumPassed -> fkosten.parameters[12];
+nh0.measureValue -> fkosten.parameters[13];  nh1.measureValue -> fkosten.parameters[14];
+nh2.measureValue -> fkosten.parameters[15];  nh3.measureValue -> fkosten.parameters[16];
+nh4.measureValue -> fkosten.parameters[17];  nh5.measureValue -> fkosten.parameters[18];
+nh6.measureValue -> fkosten.parameters[19];  nh7.measureValue -> fkosten.parameters[20];
+nh8.measureValue -> fkosten.parameters[21];  nh9.measureValue -> fkosten.parameters[22];
+nh10.measureValue -> fkosten.parameters[23];  nh11.measureValue -> fkosten.parameters[24];
+nh12.measureValue -> fkosten.parameters[25];  nsatz.measureValue -> fkosten.parameters[26];
+nsatz.measureValue -> fkosten.parameters[27];  nsatz.measureValue -> fkosten.parameters[28];
+fgebn.measures[0] -> fkosten.parameters[29];  fgebg.measures[0] -> fkosten.parameters[30];
+fgebg.measures[1] -> fkosten.parameters[31];  nswn.measureValue -> fkosten.parameters[32];
+nswg.measureValue -> fkosten.parameters[33];  fkosten.measures[0] -> statkosten.parameters[0];
+fkosten.measures[1] -> statkosten.parameters[1];  fkosten.measures[2] -> statkosten.parameters[2];
+fkosten.measures[3] -> statkosten.parameters[3];  fkosten.measures[4] -> statkosten.parameters[4];
+fkosten.measures[5] -> statkosten.parameters[5];  fkosten.measures[6] -> statkosten.parameters[6];
+fkosten.measures[7] -> statkosten.parameters[7];  fkosten.measures[8] -> statkosten.parameters[8];
+leave1.measureNumPassed -> statkosten.parameters[9];  nh0.measureValue -> fhpfad.parameters[0];
+nh1.measureValue -> fhpfad.parameters[1];  nh2.measureValue -> fhpfad.parameters[2];
+nh3.measureValue -> fhpfad.parameters[3];  nh4.measureValue -> fhpfad.parameters[4];
+nh5.measureValue -> fhpfad.parameters[5];  nh6.measureValue -> fhpfad.parameters[6];
+nh7.measureValue -> fhpfad.parameters[7];  nh8.measureValue -> fhpfad.parameters[8];
+nh9.measureValue -> fhpfad.parameters[9];  nh10.measureValue -> fhpfad.parameters[10];
+nh11.measureValue -> fhpfad.parameters[11];  nh12.measureValue -> fhpfad.parameters[12];
+leave1.measureNumPassed -> statcnt.parameters[0];  leave2.measureNumPassed -> statcnt.parameters[1];
+leave3.measureNumPassed -> statcnt.parameters[2];  mc10.measureNumPassed -> statcnt.parameters[3];
+mc11.measureNumPassed -> statcnt.parameters[4];  fgebn.measures[0] -> statcnt.parameters[5];
+mc6.measureNumPassed -> statcnt.parameters[6];  fgebg.measures[0] -> statcnt.parameters[7];
+fgebg.measures[1] -> statcnt.parameters[8];  mc12.measureNumPassed -> statcnt.parameters[9];
+statcnt.measures[10] -> fkfall.parameters[0];  statcnt.measures[11] -> fkfall.parameters[1];
+statcnt.measures[12] -> fkfall.parameters[2];  statcnt.measures[13] -> fkfall.parameters[3];
+statcnt.measures[14] -> fkfall.parameters[4];  statcnt.measures[15] -> fkfall.parameters[5];
+statcnt.measures[16] -> fkfall.parameters[6];  statcnt.measures[17] -> fkfall.parameters[7];
+statcnt.measures[18] -> fkfall.parameters[8];  statcnt.measures[19] -> fkfall.parameters[9];
+fhpfad.measures[0] -> fkfall.parameters[10];  fhpfad.measures[1] -> fkfall.parameters[11];
+fhpfad.measures[2] -> fkfall.parameters[12];  fhpfad.measures[3] -> fkfall.parameters[13];
+fhpfad.measures[4] -> fkfall.parameters[14];  fhpfad.measures[5] -> fkfall.parameters[15];
+nsatz.measureValue -> fkfall.parameters[16];  nswn.measureValue -> fkfall.parameters[17];
+nswg.measureValue -> fkfall.parameters[18];  fkfall.measures[6] -> nke.parameterValue;
+fkfall.measures[8] -> nka.parameterValue;  statkosten.measures[13] -> nkb.parameterValue;
+statkosten.measures[14] -> nkn.parameterValue;  statkosten.measures[15] -> nkg.parameterValue;
+statkosten.measures[16] -> nkt.parameterValue;  fkfall.measures[9] -> nkf.parameterValue;
+fkfall.measures[10] -> nkf100.parameterValue;  fkfall.measures[11] -> nkf250.parameterValue;
+fkosten.measures[9] -> statres.parameters[0];  fkosten.measures[10] -> statres.parameters[1];
+fkosten.measures[11] -> statres.parameters[2];  fkosten.measures[12] -> statres.parameters[3];
+perform9.measureLoad -> statbel.parameters[0];  fpoolnot.measures[2] -> statbel.parameters[1];
+fpoolma.measures[6] -> statbel.parameters[2];  statres.measures[4] -> fausl.parameters[0];
+statres.measures[5] -> fausl.parameters[1];  statres.measures[6] -> fausl.parameters[2];
+statres.measures[7] -> fausl.parameters[3];  nanteil.measureValue -> fausl.parameters[10];
+nstnot.measureValue -> fausl.parameters[5];  nstma.measureValue -> fausl.parameters[6];
+statbel.measures[3] -> fausl.parameters[7];  statbel.measures[4] -> fausl.parameters[8];
+statbel.measures[5] -> fausl.parameters[9];  fausl.measures[1] -> nftebo.parameterValue;
+fausl.measures[0] -> nftefil.parameterValue;  fausl.measures[5] -> nausn.parameterValue;
+fausl.measures[6] -> nausm.parameterValue;  fausl.measures[8] -> nbeln.parameterValue;
+fausl.measures[9] -> nbelm.parameterValue;
